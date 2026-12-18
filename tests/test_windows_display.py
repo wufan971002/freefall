@@ -33,8 +33,10 @@ def test_windows_capture_backend_selection():
 
     assert isinstance(backends.make_backend("auto"), backends.MSSBackend)
     assert isinstance(backends.make_backend("mss"), backends.MSSBackend)
-    with pytest.raises(backends.CaptureError, match="macOS-only"):
-        backends.make_backend("sck")
+    # sck (ScreenCaptureKit) is macOS-only; on Windows it must fall back to mss
+    # instead of raising, so --capture-backend sck still runs.
+    assert isinstance(backends.make_backend("sck"), backends.MSSBackend)
+    assert isinstance(backends.make_backend("screencapturekit"), backends.MSSBackend)
 
 
 def test_windows_doctor_permission_rows_need_no_macos_fixes():

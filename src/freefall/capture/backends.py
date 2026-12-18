@@ -144,7 +144,15 @@ def make_backend(prefer: str = "auto", exclude_bundle_ids: list[str] | None = No
         if exclude_bundle_ids:
             raise CaptureError("--exclude-app requires macOS. Windows captures the entire selected display.")
         if prefer in ("sck", "screencapturekit"):
-            raise CaptureError("sck is macOS-only; use --capture-backend mss on Windows")
+            # ScreenCaptureKit is an Apple-only framework (macOS 14+); it cannot
+            # run on Windows. Fall back to the portable mss backend instead of
+            # refusing, so --capture-backend sck still works everywhere.
+            print(
+                "note: sck (ScreenCaptureKit) is macOS-only; falling back to "
+                "mss on Windows",
+                file=sys.stderr,
+            )
+            prefer = "mss"
         if prefer == "auto":
             prefer = "mss"
     if prefer in ("auto", "sck", "screencapturekit"):
